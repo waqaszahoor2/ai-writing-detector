@@ -3,7 +3,7 @@
 A free website that estimates how likely a report, paper, article or paragraph
 was written with AI help — and shows its reasons paragraph by paragraph.
 
-**Live site:** https://ai-writing-detector-waqas.vercel.app (update after deploy)
+**Live site:** https://ai-writing-detector-three.vercel.app
 
 ## What it does
 
