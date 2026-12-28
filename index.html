@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TextCheck — AI Writing Detector</title>
-<meta name="description" content="Check whether a report, paper or paragraph looks AI-generated. Paragraph-by-paragraph scores with plain reasons. Runs in your browser; your text is never uploaded.">
+<meta name="description" content="Check whether a report, paper or paragraph looks AI-generated. Paragraph-by-paragraph scores with reasons. Runs in your browser; your text is never uploaded.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231a1d21'/%3E%3Cpath d='M9 10h14M9 16h14M9 22h8' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -18,19 +18,15 @@
 </header>
 
 <main>
-  <!-- Checker screen -->
   <section id="checkerScreen" class="screen">
     <div class="hero">
-      <h1>Check if writing looks AI-generated</h1>
-      <p class="lede">Paste a report, paper or paragraph. You get a score for every
-        paragraph and the reasons behind it, in plain words.</p>
-      <p class="lede-urdu">Report ya paragraph paste karein — har paragraph ka score aur wajah milegi. Text aapke browser se bahar nahi jata.</p>
+      <h1>AI writing detector</h1>
+      <p class="lede">Paste text or upload a file. Get the AI percentage, paragraph by paragraph.</p>
     </div>
 
     <div class="sheet">
-      <label class="sheet-label" for="inputText">Your text</label>
-      <textarea id="inputText" rows="12" spellcheck="false"
-        placeholder="Paste your report, essay or paragraph here… (at least 40 words; 150+ words gives a steadier result)"></textarea>
+      <textarea id="inputText" rows="12" spellcheck="false" aria-label="Your text"
+        placeholder="Paste your report, essay or paragraph here… (150+ words gives a steadier result)"></textarea>
       <div class="sheet-row">
         <span class="word-count" id="wordCount">0 words</span>
         <button class="clear-link" id="clearButton" type="button">Clear</button>
@@ -41,58 +37,57 @@
         <input id="fileInput" type="file" accept=".pdf,.docx,.txt,text/plain" hidden>
       </div>
       <div class="samples">
-        <span>Try a sample:</span>
-        <button class="sample-link" id="humanSample" type="button">Human-written paragraph</button>
-        <button class="sample-link" id="aiSample" type="button">AI-written paragraph</button>
+        <span>Try:</span>
+        <button class="sample-link" id="humanSample" type="button">Human sample</button>
+        <button class="sample-link" id="aiSample" type="button">AI sample</button>
       </div>
       <p class="status" id="statusLine" role="status" aria-live="polite"></p>
     </div>
 
-    <div class="notes">
-      <p><strong>Private by design.</strong> The check runs inside your browser.
-        Your text is not uploaded, stored or sent anywhere.</p>
-      <p><strong>A score is not proof.</strong> This tool estimates probability from
-        writing patterns. It can be wrong in both directions, and simple careful
-        English — common for Pakistani students writing in a second language — can
-        look machine-like to any detector. Never use a score alone for marks,
-        discipline or payment decisions.</p>
-    </div>
+    <p class="fine-print">Runs in your browser — text is never uploaded. The score is an estimate, not proof.</p>
   </section>
 
-  <!-- Result screen -->
   <section id="resultScreen" class="screen" hidden>
-    <button class="back-link" id="backButton" type="button">← Back to checker</button>
-    <div class="result-head">
-      <div>
-        <p class="result-kicker">Overall estimate</p>
-        <p class="result-score"><span id="overallScore">–</span><span class="result-band" id="overallBand"></span></p>
-        <p class="result-sub" id="resultSub"></p>
-      </div>
+    <button class="back-link" id="backButton" type="button">← Back</button>
+
+    <div class="meter-wrap">
+      <svg class="meter" viewBox="0 0 220 132" role="img" aria-labelledby="meterTitle">
+        <title id="meterTitle">AI percentage meter</title>
+        <!-- zones: human 0-40, mixed 40-65, AI 65-100 (arc length 282.7) -->
+        <path d="M20 118 A90 90 0 0 1 200 118" fill="none" stroke="#2e7d4f" stroke-width="18"
+              stroke-dasharray="107 282.7" stroke-dashoffset="0" stroke-linecap="butt"/>
+        <path d="M20 118 A90 90 0 0 1 200 118" fill="none" stroke="#d9a441" stroke-width="18"
+              stroke-dasharray="65 282.7" stroke-dashoffset="-116" stroke-linecap="butt"/>
+        <path d="M20 118 A90 90 0 0 1 200 118" fill="none" stroke="#c0503a" stroke-width="18"
+              stroke-dasharray="93 282.7" stroke-dashoffset="-187" stroke-linecap="butt"/>
+        <g id="meterNeedle" style="transform-origin:110px 118px">
+          <line x1="110" y1="118" x2="110" y2="48" stroke="#1a1d21" stroke-width="3.5" stroke-linecap="round"/>
+        </g>
+        <circle cx="110" cy="118" r="8" fill="#1a1d21"/>
+        <text x="18" y="132" class="meter-end">0%</text>
+        <text x="188" y="132" class="meter-end">100%</text>
+      </svg>
+      <p class="meter-score"><span id="overallScore">–</span> AI</p>
+      <p class="result-band" id="overallBand"></p>
+      <div class="share-legend" id="shareLegend"></div>
+      <p class="confidence" id="confidenceLine"></p>
       <div class="result-actions">
         <button class="secondary" id="downloadButton" type="button">Download report</button>
-        <button class="secondary" id="againButton" type="button">Check another text</button>
+        <button class="secondary" id="againButton" type="button">Check another</button>
       </div>
     </div>
-    <div class="share-bar" id="shareBar" aria-hidden="true"></div>
-    <div class="share-legend" id="shareLegend"></div>
-    <p class="confidence" id="confidenceLine"></p>
+
     <div class="stat-row" id="statRow"></div>
-    <h2 class="paras-heading">Paragraph by paragraph</h2>
-    <p class="paras-help">Tap a paragraph to see why it scored that way. Headings and reference lists are not scored.</p>
+    <h2 class="paras-heading">Paragraphs</h2>
     <div id="paragraphList"></div>
-    <p class="notes result-note">Reminder: this is a probability estimate, not proof of who wrote the text.
-      A high score is a reason to ask questions, not to punish. A low score is not a guarantee either.</p>
   </section>
 </main>
 
 <footer>
-  <p>Model: TF-IDF + logistic regression trained on 11,096 human and AI texts
-    (COLING 2025 English subset: HC3, MAGE, M4GT — CC BY-SA 4.0), combined with
-    writing statistics and Wikipedia's “Signs of AI writing” patterns.</p>
-  <p><a href="https://github.com/waqaszahoor2/ai-writing-detector" id="githubLink">Source code on GitHub</a> · Built for students and teachers in Pakistan.</p>
+  <p>Trained model + writing statistics + Wikipedia AI-writing signs.
+    <a href="https://github.com/waqaszahoor2/ai-writing-detector" id="githubLink">GitHub</a></p>
 </footer>
 
-<!-- How it works popup -->
 <div class="modal-backdrop" id="howModal" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="howTitle">
     <div class="modal-head">
@@ -100,43 +95,20 @@
       <button class="quiet-button" id="howClose" type="button">Close</button>
     </div>
     <div class="modal-body">
-      <h3>Three layers, one score</h3>
-      <p><strong>1. Trained model (80% of the score).</strong> A TF-IDF + logistic
-        regression classifier trained on 11,096 texts: human writing and
-        GPT-3.5 / GPT-4 / GPT-4o output across arXiv papers, Wikipedia, peer
-        reviews, Reddit, WikiHow and more (COLING 2025 dataset, CC BY-SA 4.0).
-        It runs in your browser from a 0.5&nbsp;MB model file.</p>
-      <p><strong>2. Writing statistics (10%).</strong> Sentence-length variation,
-        vocabulary diversity, repeated phrases and word length. Human writing
-        usually mixes short and long sentences; AI output is more uniform.</p>
-      <p><strong>3. Writing signs (10%).</strong> Clusters of AI-style words and
-        phrases — “delve into”, “plays a crucial role”, “in today's fast-paced
-        world”, “not only… but also”, sentence-ending “-ing” tails — from
-        Wikipedia's <em>Signs of AI writing</em> guide, expanded for academic
-        reports. One word proves nothing; clusters matter. This layer is what
-        explains a flagged paragraph in plain words.</p>
-
-      <h3>How accurate is it, honestly?</h3>
-      <p>On 1,613 held-out texts the model never trained on (767 human, 846 AI):
-        overall ranking quality (AUC) <strong>0.982</strong>; only
-        <strong>4 of 767 human texts (0.5%)</strong> were wrongly labelled
-        “likely AI”; <strong>632 of 846 AI texts (75%)</strong> were labelled
-        “likely AI”, most of the rest “mixed”, and 6% were missed as human.
-        Paragraph-sized chunks are harder: AUC 0.948. These are test-set numbers,
-        not a promise for your text.</p>
-
-      <h3>Limits you should know</h3>
-      <ul>
-        <li>It cannot prove authorship, and it cannot tell which AI tool wrote a text.</li>
-        <li>It was trained mostly on GPT-family output. Newer models, heavy human
-          editing, or paraphrasing can slip past it.</li>
-        <li>Non-native English is the biggest false-positive risk for every
-          detector. That is why the “likely AI” band starts high (above 65%)
-          and why reasons are shown for every paragraph.</li>
-        <li>Short text (under about 150 words) is labelled low confidence.</li>
-        <li>English only. Urdu and Roman Urdu are not supported yet.</li>
-      </ul>
-      <p class="urdu-note">Seedhi baat: ye score sirf andaza hai, saboot nahi. Kisi student ko sirf is score par saza na dein.</p>
+      <p><strong>Trained model (80%).</strong> TF-IDF + logistic regression trained on
+        11,096 human and AI texts (COLING 2025 dataset: arXiv, Wikipedia, Reddit,
+        WikiHow…; AI side GPT-3.5/4/4o). Runs in your browser.</p>
+      <p><strong>Writing statistics (10%).</strong> Sentence-length variation,
+        vocabulary diversity, repetition.</p>
+      <p><strong>AI writing signs (10%).</strong> 162 words + 263 phrases/patterns
+        from Wikipedia's <em>Signs of AI writing</em> — “delve into”, “plays a
+        crucial role”, “not only… but also”. Clusters matter, one word proves nothing.</p>
+      <p><strong>Measured accuracy</strong> on 1,613 held-out texts: AUC 0.982;
+        human texts wrongly flagged 0.5%; AI texts flagged 75%, most of the rest
+        “mixed”. Test-set numbers, not a promise.</p>
+      <p><strong>Limits:</strong> cannot prove authorship or name the AI tool.
+        Newer models and heavy editing can slip past. Non-native English can
+        look machine-like — never punish on this score alone. English only.</p>
     </div>
   </div>
 </div>
