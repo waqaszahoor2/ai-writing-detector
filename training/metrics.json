@@ -1,0 +1,175 @@
+{
+  "dataset": {
+    "algorithm": "TF-IDF (word 1-2 grams) + logistic regression",
+    "regularisation_C": 1.0,
+    "features": 16000,
+    "training_documents": 11096,
+    "training_rows_with_paragraph_chunks": 25217,
+    "dataset": "hardkazakh/gpt-vs-human-en (COLING 2025 English subset: HC3, MAGE, M4GT)",
+    "dataset_licence": "CC BY-SA 4.0",
+    "ai_generators_in_data": "GPT-3.5 Turbo, GPT-4, GPT-4o"
+  },
+  "train_label_counts": {
+    "0": 5314,
+    "1": 5782
+  },
+  "train_domains": {
+    "reddit_eli5": 1548,
+    "arxiv": 1207,
+    "wikihow": 1206,
+    "reddit": 1178,
+    "wikipedia": 912,
+    "yelp": 607,
+    "outfox": 584,
+    "eli5": 540,
+    "peerread": 461,
+    "squad": 441,
+    "wp": 353,
+    "xsum": 329,
+    "finance": 279,
+    "roct": 273,
+    "cmv": 273,
+    "tldr": 252,
+    "sci_gen": 209,
+    "open_qa": 151,
+    "hswag": 130,
+    "medicine": 84,
+    "wiki_csai": 51,
+    "pubmed": 9,
+    "cnn": 8,
+    "dialogsum": 7,
+    "imdb": 4
+  },
+  "bands": {
+    "likely_human_below": 0.4,
+    "likely_ai_above": 0.65
+  },
+  "results": {
+    "valA": {
+      "documents": 1613,
+      "human": 763,
+      "ai": 850,
+      "combined_score": {
+        "auc": 0.9758,
+        "human_flagged_ai_rate": 0.0118,
+        "ai_flagged_ai_rate": 0.7259,
+        "ai_missed_as_human_rate": 0.0765,
+        "human_median_score": 0.139,
+        "ai_median_score": 0.774
+      },
+      "model_only": {
+        "auc": 0.9758,
+        "human_flagged_ai_rate": 0.0275,
+        "ai_flagged_ai_rate": 0.8094,
+        "ai_missed_as_human_rate": 0.0612,
+        "human_median_score": 0.13,
+        "ai_median_score": 0.889
+      },
+      "band_counts_human": {
+        "human": 698,
+        "mixed": 56,
+        "ai": 9
+      },
+      "band_counts_ai": {
+        "mixed": 168,
+        "ai": 617,
+        "human": 65
+      }
+    },
+    "valB": {
+      "documents": 1613,
+      "human": 767,
+      "ai": 846,
+      "combined_score": {
+        "auc": 0.9822,
+        "human_flagged_ai_rate": 0.0052,
+        "ai_flagged_ai_rate": 0.747,
+        "ai_missed_as_human_rate": 0.0603,
+        "human_median_score": 0.139,
+        "ai_median_score": 0.788
+      },
+      "model_only": {
+        "auc": 0.9824,
+        "human_flagged_ai_rate": 0.0183,
+        "ai_flagged_ai_rate": 0.8381,
+        "ai_missed_as_human_rate": 0.0366,
+        "human_median_score": 0.128,
+        "ai_median_score": 0.901
+      },
+      "band_counts_human": {
+        "human": 699,
+        "mixed": 64,
+        "ai": 4
+      },
+      "band_counts_ai": {
+        "mixed": 163,
+        "ai": 632,
+        "human": 51
+      }
+    },
+    "valB_paragraph_chunks": {
+      "chunks": 1510,
+      "combined_score": {
+        "auc": 0.9477,
+        "human_flagged_ai_rate": 0.0189,
+        "ai_flagged_ai_rate": 0.6204,
+        "ai_missed_as_human_rate": 0.09,
+        "human_median_score": 0.223,
+        "ai_median_score": 0.704
+      }
+    },
+    "valB_human_by_domain": {
+      "arxiv": {
+        "n": 91,
+        "flagged_ai_rate": 0.011,
+        "median_score": 0.172
+      },
+      "eli5": {
+        "n": 30,
+        "flagged_ai_rate": 0.0,
+        "median_score": 0.079
+      },
+      "reddit": {
+        "n": 91,
+        "flagged_ai_rate": 0.0,
+        "median_score": 0.106
+      },
+      "reddit_eli5": {
+        "n": 98,
+        "flagged_ai_rate": 0.0,
+        "median_score": 0.157
+      },
+      "sci_gen": {
+        "n": 28,
+        "flagged_ai_rate": 0.0,
+        "median_score": 0.226
+      },
+      "squad": {
+        "n": 58,
+        "flagged_ai_rate": 0.017,
+        "median_score": 0.288
+      },
+      "wikihow": {
+        "n": 79,
+        "flagged_ai_rate": 0.0,
+        "median_score": 0.141
+      },
+      "wikipedia": {
+        "n": 67,
+        "flagged_ai_rate": 0.015,
+        "median_score": 0.108
+      },
+      "wp": {
+        "n": 32,
+        "flagged_ai_rate": 0.0,
+        "median_score": 0.061
+      },
+      "yelp": {
+        "n": 83,
+        "flagged_ai_rate": 0.0,
+        "median_score": 0.078
+      }
+    }
+  },
+  "note": "Validation half A chose the regularisation strength; half B was not used for any choice and is the reported held-out result. Scores are the deployed combined score (model 0.80 + statistics 0.10 + signs 0.10; weights chosen on validation half A)."
+}
